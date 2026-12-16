@@ -65,7 +65,9 @@ def _fill_from_group_mode(df: pd.DataFrame, target: str, group: str) -> pd.Serie
         .groupby(group)[target]
         .agg(lambda values: values.mode().iat[0])
     )
-    return df[target].fillna(df[group].map(modes))
+    # map() can return another string type (pyarrow); fillna needs the same type.
+    fill_values = df[group].map(modes).astype(df[target].dtype)
+    return df[target].fillna(fill_values)
 
 
 def clean_transactions(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
